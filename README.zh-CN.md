@@ -1,8 +1,9 @@
-# Scope · 望远镜三维模型
+# BETA · 望远镜三维模型
 
 [English](README.md)
 
-依据公开任务资料、论文与构型图制作的 Blender 模型，用于科研汇报、教学和结构展示。每个项目提供可编辑的 `.blend`、带材质的 `.glb`、预览图、生成脚本和逐部件资料说明。
+BETA（Blender-Editable Telescope Assets）是基于公开资料制作的望远镜三维模型集。
+
 
 | 任务 | 模型 | 资料 |
 | --- | --- | --- |

@@ -1,4 +1,4 @@
-# Scope · Telescope 3D Models
+# BETA · Blender-Editable Telescope Assets
 
 [简体中文](README.zh-CN.md)
 
