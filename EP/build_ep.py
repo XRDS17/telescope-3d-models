@@ -7,7 +7,7 @@ import bpy
 from mathutils import Vector, Quaternion, noise
 
 OUT = Path(__file__).resolve().parent
-sys.path.insert(0,str(OUT.parent))
+sys.path.insert(0,str(OUT.parent / "scripts"))
 import compact_spacecraft as compact
 from observatory_components import animate_euler
 bpy.ops.wm.read_factory_settings(use_empty=True)

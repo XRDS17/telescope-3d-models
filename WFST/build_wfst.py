@@ -3,7 +3,7 @@ from pathlib import Path
 from math import cos, sin, pi, tau
 import sys
 from mathutils import Vector, Quaternion
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / "scripts"))
 import ground_geometry as g
 from ground_geometry import Telescope, Part, point
 from observatory_components import enclosure

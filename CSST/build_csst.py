@@ -6,7 +6,7 @@ import sys
 import bpy
 from mathutils import Vector, Quaternion
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / "scripts"))
 import compact_spacecraft as compact
 
 OUT = Path(__file__).resolve().parent

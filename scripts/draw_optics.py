@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from html import escape
 from pathlib import Path
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 INK='#183045'
 BLUE='#1868a6'
 AMBER='#9b581d'

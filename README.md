@@ -1,4 +1,4 @@
-# Space Telescope Models
+# Telescope 3D Models
 
 [简体中文](README.zh-CN.md)
 
@@ -17,7 +17,7 @@ Six editable telescope models based on mission papers, optical prescriptions and
 
 Open the `.blend` file in Blender, or import the `.glb` through **File → Import → glTF 2.0**. All models use numbered systems and selectable components. The cutaway dome is a standard collection in each of the four ground-based models. Detailed assemblies, such as the focal-plane petals, use a third numbered level.
 
-Run a project's build script with Blender 5.3.1 from the repository root. The model and views are written into the project's directory.
+Run a project's build script with Blender 5.3.1 from the repository root. Each telescope directory contains its own build script. Shared geometry and drawing utilities live in [`scripts/`](scripts/). The build writes the model and views to the telescope directory.
 
 ```sh
 blender -b --python-exit-code 1 --python MUST/build_must.py -- --render

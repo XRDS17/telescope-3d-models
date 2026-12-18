@@ -1,4 +1,4 @@
-# 空间望远镜三维模型 · Space Telescope Models
+# 望远镜三维模型 · Telescope 3D Models
 
 [English](README.md)
 
@@ -29,6 +29,8 @@ blender -b --python-exit-code 1 --python EP/build_ep.py -- --render
 ```
 
 各子项目的资料页标明公开尺寸、参考图和重建采用的近似值。
+
+各台望远镜的生成脚本放在对应目录，共用工具集中在 [`scripts/`](scripts/)。
 
 ## 相关网站
 
