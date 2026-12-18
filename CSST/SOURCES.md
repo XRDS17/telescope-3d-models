@@ -1,17 +1,13 @@
-# 中国空间站巡天望远镜 CSST
+# CSST — China Space Station Survey Telescope
 
-公开资料重建 · 独立飞行观测构型 · 1 Blender 单位 = 1 米
+[简体中文](README.zh-CN.md) · [Optical path](CSST-optics.svg)
 
-| 部件 | 资料和模型取法 |
-|---|---|
-| 光学设施与平台 | 以 [CSST Collaboration 项目综述，图 1 和 §3](https://arxiv.org/html/2507.04618v2#S3) 为主。按图分为前端圆筒遮光罩、锥形过渡段、仪器段和后端平台。综述给出观测态总长约 16 m。模型使用早期约 14 m 的舱体包络，开启的盖体使最大轴向尺寸接近 16 m。这是协调两个公开口径的建模选择，资料没有证实两者的差值就是盖体。 |
-| 主体外径 | [中科院转载的 2023 年公开资料](https://www.cas.cn/cm/202302/t20230213_4874796.shtml) 给出总长约 14 m、最大直径约 4.5 m。用作外部包络参考。各轴向分段长度、板块拼缝与局部直径由图估算。 |
-| 两组太阳翼 | [公开构型报告，第 4 页](https://indico.ibs.re.kr/event/421/attachments/2299/2560/CSST.pdf#page=4) 给出总翼展 24 m、翼板轴向高度 6.5 m。每侧按较新的综述图 1 重建为四块 T 形翼板，含梯形翼根与折叠铰链。单块尺寸、栅格密度、走线和安装角来自建模近似。 |
-| 遮光罩与口盖 | 据综述图 1 的环形前缘、深色筒体和带加强肋的外翻盖制作。内挡光环和铰链为示意。盖体打开方向、开角和支撑杆的连接点由图估算。 |
-| 主光学系统 | 综述 §3.2 给出 Cook 型离轴三反、主镜有效口径 2.000 m、系统有效焦距 28 m。[公开构型报告第 5 页](https://indico.ibs.re.kr/event/421/attachments/2299/2560/CSST.pdf#page=5) 表示 PM→SM→FSM→TM→像面拓扑，[早期光学报告第 3 页](https://www.issibern.ch/teams/weakgravlense/wp-content/uploads/sites/150/2019/11/G.L.-Li.pdf#page=3) 标注次镜口径 402 mm。模型表达离轴布置和部件关系，曲率、位置、公差和反射角是示意值。焦距为系统参数，未用于把镜筒拉长至 28 m。 |
-| 科学载荷 | 综述 §3 与图 1 公布 SC、MCI、IFS、CPI-C、TS 与预留接口。Blender 中各自可选，机箱和安装点为示意，可隐藏遮热层查看。 |
-| 平台与表面 | 平台具备在轨交会对接能力，参照 [载人航天工程系统介绍](https://www.cmse.gov.cn/col/col937/index.html) 和综述 §3.1。尾端对接环、外设、喷口和支杆采用外观近似，不能据此判断实机硬件型号与数量。隔热层的银灰与金色分区同时参考[2026 年项目组报告封面](https://indico.global/event/14338/contributions/139913/attachments/65812/127286/CSST20260105-ZhanHu-ZhengZhenYa-7thCCBCA.pdf#page=1)与[长春光机所公开效果图](https://commons.wikimedia.org/wiki/File:CSST%E6%83%B3%E8%B1%A1%E5%9B%BE.jpg)，采用银灰与金色隔热层、深蓝太阳翼和浅灰平台。没有把早期效果图的翼形与新版混用。 |
+| Assembly | Source and reconstruction |
+| --- | --- |
+| Telescope and platform | The [CSST collaboration review, Fig. 1 and §3](https://arxiv.org/html/2507.04618v2#S3) describes the observatory and its deployed configuration. The model uses the earlier [14 m, 4.5 m envelope](https://www.cas.cn/cm/202302/t20230213_4874796.shtml) as a body reference and the review's approximately 16 m operating length as a check with the cover open. The cover's contribution to the difference is a modeling choice. |
+| Solar wings and aperture | The [configuration presentation](https://indico.ibs.re.kr/event/421/attachments/2299/2560/CSST.pdf#page=4) gives a 24 m deployed span. The later review shows the four-panel wings used here. The open cover, internal vanes, insulation and docking hardware follow public views with estimated local dimensions. |
+| Optical train | The 2 m primary belongs to a Cook-type off-axis three-mirror anastigmat. The optical schematic follows the PM → SM → steering mirror → TM → focal plane order shown in [the project presentation](https://indico.ibs.re.kr/event/421/attachments/2299/2560/CSST.pdf#page=5). Optical surfaces and alignments are illustrative. |
+| Main survey camera | The [Joint Science Center April 2026 focal-plane update](https://groups.bao.ac.cn/csst_jc/ktjj/performance/SC/202606/t20260630_848002.html) shows 31 optical devices, including the off-grid v detector, and 8 SWIR devices. The 6 × 5 main grid follows the published assignment of 18 in-grid imaging channels and 12 slitless channels. The 19th imaging device is the v flank detector. The model uses the same arrangement, with colors for imaging, grism and SWIR sections. Bench, cooling conductors and detector package dimensions are illustrative. |
+| Other instrument bays | MCI, IFS, CPI-C and TS are selectable instrument envelopes, alongside the reserved interface. |
 
-在 Blender 中可关闭 **02 Removable thermal blankets** 查看支架。**06** 是离轴镜组，**07** 是示意仪器件。GLB 保留实体网格和 PBR 材质，预览相机与照明保存在 Blender 文件。
-
-这是基于公开图纸与效果图的科研传播模型。无公开工程 CAD、完整表面方程或装配坐标可供校验，无法用于光线追迹、力学验算、接口设计或制造。隔热褶皱、螺钉、颜色、铭牌缺省和小型外设属于视觉近似。
+Toggle **1.2 Removable thermal blankets** to expose the structure. Expand **5 → 5.1** to select the camera body, optical plane and SWIR mosaic.

@@ -7,6 +7,9 @@ import bpy
 from mathutils import Vector, Quaternion, noise
 
 OUT = Path(__file__).resolve().parent
+sys.path.insert(0,str(OUT.parent))
+import compact_spacecraft as compact
+from observatory_components import animate_euler
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.name = 'Einstein Probe | operational configuration'
@@ -443,7 +446,27 @@ for tag,x in [('FXT-A',-.258),('FXT-B',.258)]:
                 (sx*.188,sy*.189,.689),.012,al)
         rod(lower,'Focus bench diagonal',(sx*.188,-.189,-.78),
             (sx*.188,.189,.689),.013,copper)
-    rod(lower,'Filter wheel housing',(0,0,-.818),(0,0,-.746),.163,al,56)
+    housing=hoop(lower,'Filter wheel housing',.162,-.769,.017,.064,al)
+    housing.location.x=.086
+    wheel=assembly('FXT six-position wheel',lower,(.086,0,-.755))
+    hoop(wheel,'Perimeter rotor ring',.144,0,.016,.017,titanium)
+    rod(wheel,'Drive hub',(0,0,-.017),(0,0,.013),.025,al,40)
+    positions=('Thin','Medium','Open','Hole','Closed','Calibration')
+    for k,label in enumerate(positions):
+        a=math.pi+(k-2)*TAU/6
+        x,y=.086*math.cos(a),.086*math.sin(a)
+        frame=hoop(wheel,label+' position frame',.039,0,.007,.013,al)
+        frame.location=(x,y,0)
+        rod(wheel,'Rotor mounting web',(0,0,-.008),(x*.64,y*.64,-.008),.012,titanium)
+        if label=='Hole':
+            aperture=hoop(wheel,'Partial aperture and thin membrane assembly',.032,0,.024,.007,ceramic_gold)
+            aperture.location=(x,y,0)
+        elif label!='Open':
+            mat={'Thin':ceramic_gold,'Medium':mica,'Closed':carbon,'Calibration':copper}[label]
+            rod(wheel,label+' insert',(x,y,-.003),(x,y,.003),.032,mat,48)
+            if label=='Calibration':
+                rod(wheel,'Calibration source insert',(x,y,.004),(x,y,.010),.010,al,24)
+    wheel['Positions']='Thin, Medium, Open, Hole, Closed, Calibration'
     box(lower,'pnCCD ceramic carrier',(0,0,-.788),(.055,.054,.007),pcb,.002)
     box(lower,'pnCCD | 28.8 mm active square',(0,0,-.784),(.0288,.0288,.003),sensor,.0006)
     box(lower,'Detector cooling hardware',(.083,0,-.905),(.096,.159,.094),titanium,.011)
@@ -540,6 +563,58 @@ for side,label in [(-1,'Port'),(1,'Starboard')]:
             cable(hinge,'Panel-to-panel bridge',[(inter-side*.037,-.22,-.02),
                   (inter,-.208,-.052),(inter+side*.043,-.20,-.019)],.005,black)
 
+old_root=root
+old_objects=[old_root]+list(old_root.children_recursive)
+old_collections=[old_root.users_collection[0]]+list(old_root.users_collection[0].children_recursive)
+root=compact.group('Einstein Probe | TianGuan')
+root['Scale']='Meters. +Z towards FXT aperture. Wings along X.'
+root['Configuration']='Deployed wings, open FXT covers, six-position FXT filter wheels'
+for i,(node,title) in enumerate([(bus,'Service module'),(payload,'Payload deck and sunshield')],1):
+    system=compact.group(f'{i} {title}',root)
+    buckets=[('Main assembly',[o for o in node.children if o.type=='MESH'])]
+    buckets += [(child.name,compact.mesh_children(child)) for child in node.children if child.type=='EMPTY']
+    buckets=[v for v in buckets if v[1]]
+    compact.numbered(system,buckets)
+system=compact.group('3 WXT | lobster-eye modules',root)
+for i,module in enumerate(wxt.children,1):
+    item=compact.group(f'3.{i} WXT module {i:02d}',system)
+    for j,child in enumerate(module.children,1):
+        obj=compact.merged(item,f'3.{i}.{j} '+('Radiator and housing' if j==1 else 'MPO and CMOS focal plane'),
+                          compact.mesh_children(child))
+        if j==2:
+            obj['MPO tiles']=36
+            obj['CMOS sensors']=4
+system=compact.group('4 FXT | Wolter-I telescopes',root)
+wheel_objs=[]
+for i,unit in enumerate(fxt.children,1):
+    item=compact.group(f'4.{i} FXT-'+('A' if i==1 else 'B'),system)
+    for j,child in enumerate(unit.children,1):
+        entries=compact.mesh_children(child)
+        wheel=next((o for o in child.children if o.name.startswith('FXT six-position wheel')),None)
+        if wheel:
+            exclude=set(compact.mesh_children(wheel))
+            entries=[o for o in entries if o not in exclude]
+        obj=compact.merged(item,f'4.{i}.{j} '+('Baffle and cover','Wolter-I shell stack','Bench, wheel housing and pnCCD')[j-1],entries)
+        if j==2:
+            obj['Mirror shells']=54
+        if wheel:
+            rotor=compact.merged(item,f'4.{i}.4 Six-position filter rotor',compact.mesh_children(wheel),basis=wheel)
+            rotor['Filter positions']=6
+            animate_euler(rotor,2,[(1,0),(13,0),(25,math.pi/3),(37,math.pi/3),(49,0)],
+                          f'FXT-{chr(64+i)} | Index filter wheel')
+            wheel_objs.append(rotor)
+system=compact.group('5 Solar arrays',root)
+for i,wing in enumerate(solar.children,1):
+    item=compact.group(f'5.{i} '+('Port' if i==1 else 'Starboard')+' solar wing',system)
+    compact.numbered(item,[(o.name,compact.mesh_children(o)) for o in wing.children])
+system=compact.group('6 External fittings',root)
+compact.merged(system,'6.1 External sensors and antenna fittings',compact.mesh_children(avionics))
+compact.remove_old(old_collections,old_objects)
+scene.frame_start=1
+scene.frame_end=49
+scene.render.fps=24
+scene.frame_set(1)
+
 notes=bpy.data.texts.new('EP | sources and limits')
 notes.write((OUT/'SOURCES.md').read_text())
 scene['Source']='Yuan et al., arXiv:2209.09763, figs. 7, 12, 18; WXT calibration 2505.18939'
@@ -609,6 +684,8 @@ for screen in bpy.data.screens:
             space.shading.type='SOLID'
             space.shading.color_type='MATERIAL'
             space.shading.show_cavity=True
+from optical_guides import add_guide
+add_guide(scene,OUT.name)
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'EP.blend'))
 for obj in scene.objects:
@@ -621,4 +698,13 @@ if '--render' in sys.argv:
     scene.render.resolution_x=1620
     scene.render.resolution_y=1430
     scene.render.filepath='//EP-payload.png'
+    bpy.ops.render.render(write_still=True)
+    target=wheel_objs[0].location.copy()
+    scene.camera=camera('FXT filter rotor | isolated',target+Vector((.44,-.65,1.35)),target,.42,-8)
+    for obj in scene.objects:
+        if obj.type=='MESH':
+            obj.hide_render=obj is not wheel_objs[0]
+    scene.render.resolution_x=1370
+    scene.render.resolution_y=1190
+    scene.render.filepath='//EP-detail.png'
     bpy.ops.render.render(write_still=True)

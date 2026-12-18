@@ -6,6 +6,9 @@ import sys
 import bpy
 from mathutils import Vector, Quaternion
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import compact_spacecraft as compact
+
 OUT = Path(__file__).resolve().parent
 rng = random.Random(2026)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -278,9 +281,43 @@ for idx in range(6):
     r=1.22
     name=['SC | survey camera','CPI-C | coronagraph','MCI | multichannel imager',
           'IFS | integral field spectrograph','TS | THz spectrometer','Reserved interface'][idx]
-    box(name, polar(r,a,-.91),(.73,.68,1.19), [circuit,copper,dark,silver,carbon,titanium][idx],
-        instruments,.045,a)
-    for z in [-1.54,-.32]:
+    if idx:
+        box(name, polar(r,a,-.91),(.73,.68,1.19), [circuit,copper,dark,silver,carbon,titanium][idx],
+            instruments,.045,a)
+    else:
+        # Open housing for the 2026 survey-camera focal plane.
+        sc_origin=Vector(polar(r,a,-.91))
+        sc_rot=Quaternion((0,0,1),a)
+        def scbox(name,local,size,mat):
+            return box('SC '+name,sc_origin+sc_rot@Vector(local),size,mat,instruments,.002,a)
+        scbox('optical bench', (0,0,-.44),(.82,.79,.050),titanium)
+        for side in [-1,1]:
+            scbox('wall rail',(side*.396,0,-.12),(.030,.74,.55),silver)
+            scbox('support strut',(side*.36,.30,.14),(.044,.043,.49),dark)
+            scbox('thermal conductance bar',(side*.34,0,-.08),(.035,.59,.05),copper)
+        scbox('rear electronics', (0,.28,-.31),(.57,.117,.10),circuit)
+        scbox('detector mounting plate',(0,0,.15),(.74,.69,.033),dark)
+        # 6 x 5 primary layout, plus the flank v-band CCD and the SWIR mosaic.
+        rows=[('GI','GV','GU','GU','GV'),('WI','i','g','r','GI'),
+              ('z','NUV','NUV','u','WV'),('WV','u','NUV','NUV','z'),
+              ('GI','r','g','i','WI'),('GV','GU','GU','GV','GI')]
+        spectra={'GU','GV','GI'}
+        img_mat=material('SC imaging sensor coating',(.096,.18,.30),.63,.31)
+        grism_mat=material('SC slitless channels',(.55,.30,.10),.62,.35)
+        ir_mat=material('SC short-wave infrared detector',(.11,.24,.15),.47,.34)
+        for i,row in enumerate(rows):
+            for j,band in enumerate(row):
+                x,y=(j-2)*.102,(2.5-i)*.101
+                scbox(f'optical detector {i*5+j+1:02d} {band}',(x,y,.190),(.091,.091,.013),
+                      grism_mat if band in spectra else img_mat)
+                for offset in ([-.026,0,.026] if band in spectra else []):
+                    scbox('grism groove reference',(x+offset,y,.1975),(.0025,.083,.002),silver)
+        scbox('optical detector 00 v',(-.308,.198,.190),(.085,.084,.013),img_mat)
+        for i in range(4):
+            for j in range(2):
+                scbox(f'SWIR detector {51+2*i+j}',(.280+j*.048,-.044-i*.050,.188),
+                      (.041,.042,.012),ir_mat)
+    for z in ([-1.54,-.32] if idx else [-1.54]):
         box('Instrument mounting plate',polar(r,a,z),(.86,.82,.07),silver,instruments,.022,a)
     for line in range(6):
         box('Instrument cooling fin',polar(r+.39,a,-1.31+line*.148),
@@ -355,6 +392,38 @@ for a in [radians(56),radians(217),radians(304),radians(123)]:
     rod('Aft platform nozzle rim',p,end,.125,titanium,equipment)
     rod('Recessed nozzle mouth',end,polar(1.863,a,-6.495),.085,black,equipment)
 
+# Fold repeated brackets into named components for Blender and GLB.
+base=[model,cladding,front,wings,equipment,optics,instruments]
+original=[o for c in base for o in c.objects]
+root=compact.group('CSST | China Space Station Survey Telescope')
+system=compact.group('1 Observatory structure',root)
+compact.numbered(system,[('Optical bench and truss',list(model.objects)),
+                         ('Removable thermal blankets',list(cladding.objects)),
+                         ('Service platform and docking fittings',list(equipment.objects))])
+system=compact.group('2 Aperture and cover',root)
+compact.numbered(system,[('Entrance tube and baffle vanes',[o for o in front.objects if 'cover' not in o.name.lower()]),
+                         ('Open aperture cover and hinges',[o for o in front.objects if 'cover' in o.name.lower()])])
+system=compact.group('3 Solar arrays',root)
+compact.numbered(system,[(label+' four-panel wing',[o for o in wings.objects if o.name.startswith(label)])
+                         for label in ['Port','Starboard']])
+system=compact.group('4 Off-axis optical assembly',root)
+mirror_names=('M1 |','M2 |','Steering','M3 |')
+compact.numbered(system,[(prefix.strip('| ')+' and support',[o for o in optics.objects if o.name.startswith(prefix)])
+                         for prefix in mirror_names]+[('Off-axis fixtures',[o for o in optics.objects if not o.name.startswith(mirror_names)])])
+system=compact.group('5 Instrument bay',root)
+camera_group=compact.group('5.1 Main survey camera',system)
+camobjs=[o for o in instruments.objects if o.name.startswith('SC ')]
+camera_parts=compact.numbered(camera_group,[
+    ('Open camera body and thermal hardware',[o for o in camobjs if not o.name.startswith(('SC optical detector','SC grism','SC SWIR'))]),
+    ('Optical focal plane | 31 detectors',[o for o in camobjs if o.name.startswith(('SC optical detector','SC grism'))]),
+    ('SWIR focal plane | 8 detectors',[o for o in camobjs if o.name.startswith('SC SWIR')])])
+camera_parts[1]['Optical detectors']=31
+camera_parts[2]['SWIR detectors']=8
+for i,prefix in enumerate(('CPI-C','MCI','IFS','TS','Reserved'),2):
+    compact.merged(system,f'5.{i} {prefix} instrument envelope',[o for o in instruments.objects if o.name.startswith(prefix)])
+compact.merged(system,'5.7 Instrument mounts and cooling fins',[o for o in instruments.objects if o.name.startswith('Instrument')])
+compact.remove_old(base,original)
+
 # Keep reference metadata in the source and within the blend project.
 scene['reference'] = 'CSST Collaboration, arXiv:2507.04618v2, Fig. 1 and Sect. 3'
 scene['scale'] = '1 Blender unit = 1 meter'
@@ -427,12 +496,24 @@ for screen in bpy.data.screens:
             space.shading.color_type='MATERIAL'
             space.shading.show_cavity=True
 
+from optical_guides import add_guide
+add_guide(scene,OUT.name)
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'CSST.blend'))
 for obj in bpy.data.objects:
-    obj.select_set(obj.type=='MESH')
+    obj.select_set(obj.type in {'EMPTY','MESH'})
 bpy.ops.export_scene.gltf(filepath=str(OUT/'CSST.glb'),export_format='GLB',
                          use_selection=True,export_apply=True,export_extras=True)
 bpy.ops.object.select_all(action='DESELECT')
 if '--render' in sys.argv:
+    bpy.ops.render.render(write_still=True)
+    camera_target=sc_origin+Vector((0,0,.06))
+    scene.camera=camera('Survey camera focal plane',camera_target+Vector((.58,-.59,2.35)),
+                        camera_target,1.64,5)
+    for obj in scene.objects:
+        if obj.type=='MESH':
+            obj.hide_render=obj not in camera_parts
+    scene.render.resolution_x=1460
+    scene.render.resolution_y=1230
+    scene.render.filepath='//CSST-detail.png'
     bpy.ops.render.render(write_still=True)

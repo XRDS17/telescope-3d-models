@@ -2,3 +2,7 @@
 __pycache__/
 *.py[cod]
 *.blend[0-9]*
+
+# Local download bundles and earlier copies
+/packages/
+/archive/
