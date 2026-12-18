@@ -1,4 +1,4 @@
-# 望远镜三维模型 · Telescope 3D Models
+# T3D · 望远镜三维模型
 
 [English](README.md)
 

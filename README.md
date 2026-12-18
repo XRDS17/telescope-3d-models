@@ -1,4 +1,4 @@
-# Telescope 3D Models
+# T3D · Telescope 3D Models
 
 [简体中文](README.zh-CN.md)
 
