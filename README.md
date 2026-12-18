@@ -1,4 +1,4 @@
-# ATLAS · Astronomical Telescope Library of Assemblies and Scenes
+# Scope · Telescope 3D Models
 
 [简体中文](README.zh-CN.md)
 

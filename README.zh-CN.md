@@ -1,4 +1,4 @@
-# ATLAS · 望远镜三维模型库
+# Scope · 望远镜三维模型
 
 [English](README.md)
 
