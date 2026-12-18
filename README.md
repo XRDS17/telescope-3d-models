@@ -1,4 +1,4 @@
-# T3D · Telescope 3D Models
+# ATLAS · Astronomical Telescope Library of Assemblies and Scenes
 
 [简体中文](README.zh-CN.md)
 

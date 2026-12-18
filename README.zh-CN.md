@@ -1,4 +1,4 @@
-# T3D · 望远镜三维模型
+# ATLAS · 望远镜三维模型库
 
 [English](README.md)
 
